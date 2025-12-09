@@ -165,9 +165,7 @@ function getProcessForRunning(filePath: string) {
         case 'rs':
             return compileAndRunRust(filePath);
         case 'kt':
-            return childProcess.spawn('kotlinc', [filePath, '-include-runtime', '-d', 'Program.jar'])
-                .on('close', () => childProcess.spawn('java', ['-jar', 'Program.jar']));
-
+            return compileAndRunKotlin(filePath);
         case 'swift':
             return childProcess.spawn('swift', [filePath]);
 
@@ -190,6 +188,26 @@ function compileAndRunCpp(filePath: string) {
 
 function compileAndRunC(filePath: string) {
     return compileAndRun(filePath, 'gcc');
+}
+
+function compileAndRunKotlin(filePath: string) {
+    const fileDir = path.dirname(filePath);
+    const jarFile = path.join(fileDir, 'Program.jar');  
+    
+    const config = vscode.workspace.getConfiguration('BOJ-Tester');
+    const customOptions = config.get<{ [key: string]: string }>('customCommandOption', {});
+
+    let compileCommand: string;
+    if (customOptions['kt']) {
+        const options = customOptions['kt'].split(' ');
+        compileCommand = `kotlinc ${options.join(' ')} "${filePath}" -include-runtime -d "${jarFile}"`;
+    } else {
+        compileCommand = `kotlinc "${filePath}" -include-runtime -d "${jarFile}"`;
+    }
+    
+    execSync(compileCommand);
+    return childProcess.spawn('java', ['-jar', jarFile])
+        .on('close', () => childProcess.spawn(process.platform === 'win32' ? 'del' : 'rm', [jarFile]));
 }
 
 function compileAndRun(filePath: string, compiler: 'gcc' | 'g++' | 'rustc') {
