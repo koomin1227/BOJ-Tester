@@ -67,7 +67,17 @@ function summarizeTestResults(testResults: TestCaseResult[]): string {
     return summary;
 }
 
+export function normalizeOutput(output: string): string {
+    return output
+        .replace(/\r\n?/g, '\n')
+        .split('\n')
+        .map(line => line.trimEnd())
+        .join('\n')
+        .trimEnd();
+}
+
 export async function runTestCase(filePath: string, inputData: string, outputData: string): Promise<TestCaseResult> {
+    const expectedOutput = normalizeOutput(outputData);
     try {
         const output = await runCode(filePath, inputData);
 
@@ -75,10 +85,10 @@ export async function runTestCase(filePath: string, inputData: string, outputDat
             isSuccess: false,
             isError: false,
             actualOutput: output,
-            expectedOutput: outputData,
+            expectedOutput,
             errorMessage: null
         };
-        if (output === outputData) {
+        if (output === expectedOutput) {
             testCaseResult.isSuccess = true;
         }
         return testCaseResult;
@@ -95,7 +105,7 @@ export async function runTestCase(filePath: string, inputData: string, outputDat
             isSuccess: false,
             isError: true,
             actualOutput: null,
-            expectedOutput: outputData,
+            expectedOutput,
             errorMessage: error.message
         };
     }
@@ -124,19 +134,14 @@ async function runCode(filePath: string, inputData: string): Promise<string> {
         process.on('close', (code) => {
             clearTimeout(timeout);
             if (code === 0) {
-                resolve(
-                    output
-                        .split('\n')
-                        .map(line => line.trimEnd())
-                        .join('\n')
-                        .trim()
-                );
+                resolve(normalizeOutput(output));
             } else {
                 reject(new Error(error || `Process exited with code ${code}`));
             }
         });
 
-		process.stdin.write(inputData);
+		const stdinData = inputData === '' || inputData.endsWith('\n') ? inputData : `${inputData}\n`;
+		process.stdin.write(stdinData);
 		process.stdin.end();
 	});
 }

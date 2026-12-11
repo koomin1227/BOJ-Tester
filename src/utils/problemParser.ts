@@ -18,7 +18,10 @@ export async function getProlem(id: number): Promise<Problem> {
 
 async function parseProblem(id: number): Promise<Problem> {
     const html = await fetchProblemHtml(id);
+    return parseProblemHtml(id, html);
+}
 
+export function parseProblemHtml(id: number, html: string): Problem {
     const $ = cheerio.load(html);
 
     // 문제 정보 파싱
@@ -40,11 +43,11 @@ async function parseProblem(id: number): Promise<Problem> {
     const outputs: string[] = [];
 
     $('section[id^="sampleinput"] pre.sampledata').each((_, el) => {
-        inputs.push($(el).text().trim());
+        inputs.push($(el).text().replace(/\r\n?/g, '\n').replace(/\n+$/, ''));
     });
 
     $('section[id^="sampleoutput"] pre.sampledata').each((_, el) => {
-        outputs.push($(el).text().trim());
+        outputs.push($(el).text().replace(/\r\n?/g, '\n').replace(/\n+$/, ''));
     });
 
     // 문제 통계 파싱
