@@ -1,5 +1,9 @@
 const vscode = acquireVsCodeApi();
 
+function normalizeSampleText(text) {
+    return text.replace(/\r\n?/g, '\n').replace(/\n+$/, '');
+}
+
 document.querySelectorAll('.submit').forEach(button => {
     button.addEventListener('click', function() {
         vscode.postMessage({ command: 'copySourceCode' });
@@ -75,8 +79,8 @@ document.getElementById('addTestCase').addEventListener('click', () => {
 
         vscode.postMessage({ 
             command: 'addTestCase',
-            input : input.trim(),
-            output : output.trim(),
+            input : normalizeSampleText(input),
+            output : normalizeSampleText(output),
         });
 
         testCaseForm.remove();
@@ -129,18 +133,19 @@ document.querySelectorAll('.edit-test-case-btn').forEach(button => {
         this.hidden = true;
 
         confirmButton.addEventListener('click', function () {
+            const updatedInputValue = normalizeSampleText(inputTextarea.value);
+            const updatedOutputValue = normalizeSampleText(outputTextarea.value);
+
             vscode.postMessage({ 
                 command: 'editTestCase',
                 target: targetId,
-                input : inputTextarea.value.trim(),
-                output : outputTextarea.value.trim(),
+                input : updatedInputValue,
+                output : updatedOutputValue,
             });
-            const updatedInputValue = inputTextarea.value;
             const newInputPreElement = document.createElement('pre');
             newInputPreElement.textContent = updatedInputValue;
             inputTextarea.replaceWith(newInputPreElement);
 
-            const updatedOutputValue = outputTextarea.value;
             const newOutputPreElement = document.createElement('pre');
             newOutputPreElement.textContent = updatedOutputValue;
             outputTextarea.replaceWith(newOutputPreElement);

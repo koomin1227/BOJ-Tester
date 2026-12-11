@@ -219,14 +219,14 @@ export class ProblemInfoPanel {
                                 <button class="delete-test-case-btn icon-btn" data-target=${i}${i < testCaseCount? ' hidden' : ''}><img src="${deleteIconUri}" alt="Copy" height="14"></button>
                                 <button class="run-test-case-btn icon-btn" data-target=${i}><img src="${playIconUri}" alt="Copy" height="14"></button>
                             </div>
-                            <pre>${this.escapeHtml(inputs[i])}</pre>
+                            <pre>\n${this.escapeHtml(inputs[i])}</pre>
                         </div>
                         <div class="output">
                             <div class="input-head">
                                 <h3>출력 ${i + 1}</h3>
                                 <button class="output-copy-btn icon-btn" data-target=${i} title="복사"><img src="${copyIconUri}" alt="Copy" height="14"></button>
                             </div>
-                            <pre>${this.escapeHtml(outputs[i])}</pre>
+                            <pre>\n${this.escapeHtml(outputs[i])}</pre>
                         </div>
                     </div>
                     `;

@@ -8,6 +8,7 @@ export function addTestCase(input: string, output: string, problem: Problem) {
 export function deleteTestCase(testCaseIndex: number, problem: Problem) {
     if (testCaseIndex >= problem.DefaultTestCaseCount) {
         problem.inputs.splice(testCaseIndex, 1);
+        problem.outputs.splice(testCaseIndex, 1);
     }
 }
 
